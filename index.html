@@ -1,331 +1,194 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-  <meta name="theme-color" content="#000000">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="sk8nfst Lap Board">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="icon-192.png">
-  <title>sk8nfst Lap Board</title>
-  <style>
-    :root{--left:#ff3030;--right:#ff3030;--rail:52px;--coachH:52px}
-    *{box-sizing:border-box}
-    html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overscroll-behavior:none}
-    body{min-height:100vh}
-    button,select,input{font:inherit}
-    #app{min-height:100vh;background:#000;display:flex;flex-direction:column}
-    .rotate{display:none}
-    .toolbar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:4px 8px;background:#000}
-    .brand{font-weight:900;font-size:14px;letter-spacing:.02em;color:#fff}
-    .settingsBtn{min-width:86px;height:34px;border:1px solid #555;border-radius:8px;background:#111;color:#fff;font-weight:800}
-    .board{flex:1;min-height:0;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) minmax(0,1fr) var(--rail);background:#000;overflow:hidden}
-    .rail{display:grid;grid-template-rows:repeat(10,1fr);gap:1px;padding:2px}
-    .pick{border:1px solid #444;border-radius:4px;background:#111;color:#fff;font-size:clamp(17px,2vw,28px);font-weight:900;line-height:1;min-height:0;padding:0;touch-action:manipulation}
-    .pick.active{background:#333;border:2px solid #fff}
-    .zone{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;padding:4px 0}
-    .digit{
-      font-family:Impact,"Arial Narrow","Arial Black",sans-serif;
-      font-weight:900;
-      line-height:.82;
-      letter-spacing:-.07em;
-      user-select:none;
-      text-shadow:none;
-      box-shadow:none;
-      white-space:nowrap;
-      transform-origin:center;
-    }
-    #leftBig{color:var(--left)}
-    #rightBig{color:var(--right)}
-    .bottom{
-      min-height:var(--coachH);display:grid;grid-template-columns:minmax(0,1fr) auto;
-      align-items:center;gap:10px;padding:4px 8px;background:#070707;border-top:1px solid #222
-    }
-    .coach{min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:#d7d7d7;font-weight:700}
-    .coach strong{font-size:13px;color:#fff}
-    .timerWrap{display:flex;align-items:center;gap:8px;justify-self:end}
-    .elapsed{font-variant-numeric:tabular-nums;font-family:"Arial Black",Arial,sans-serif;font-size:clamp(18px,2vw,26px);font-weight:900;white-space:nowrap}
-    .startStop{height:42px;min-width:92px;border-radius:8px;border:2px solid #fff;background:#fff;color:#000;font-weight:900;font-size:16px}
-    .startStop.running{background:#222;color:#fff;border-color:#aaa}
-    dialog{border:1px solid #555;border-radius:14px;background:#151515;color:#fff;width:min(760px,94vw);max-height:88vh;padding:0}
-    dialog::backdrop{background:rgba(0,0,0,.7)}
-    .settings{padding:16px}
-    .settings h2{margin:0 0 14px;font-size:20px}
-    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-    label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
-    select{width:100%;height:46px;border-radius:9px;border:1px solid #555;background:#222;color:#fff;padding:0 10px;font-size:16px}
-    .colorGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
-    .colorPanel{border:1px solid #444;border-radius:10px;padding:10px}
-    .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
-    .swatch{width:44px;height:44px;border-radius:50%;border:3px solid #777}
-    .colorRow{display:flex;align-items:center;gap:10px}
-    input[type=color]{width:70px;height:48px;border:0;border-radius:8px;background:transparent;padding:0}
-    .actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
-    .actionBtn{min-height:44px;border-radius:9px;border:1px solid #666;background:#222;color:#fff;font-weight:800;padding:0 16px}
-    .primary{background:#fff;color:#000;border-color:#fff}
-    .note{font-size:12px;color:#aaa;margin-top:12px;line-height:1.35}
-    @media (orientation:portrait){
-      .rotate{display:flex;position:absolute;inset:0;background:#000;color:#fff;z-index:99;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:24px;font-weight:900}
-      #app{visibility:hidden}
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="sk8nfst Lap Board">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>sk8nfst Lap Board</title>
+<style>
+:root{--left:#ff3030;--right:#f10ad7;--rail:46px}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overscroll-behavior:none}
+button,select,input{font:inherit}
+#app{height:100vh;height:100dvh;width:100%;overflow:hidden;background:#000;display:grid;grid-template-rows:minmax(0,1fr) 58px;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.rotate{display:none}
+.board{min-height:0;height:100%;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) minmax(0,1fr) var(--rail);overflow:hidden;background:#000}
+.rail{display:grid;grid-template-rows:repeat(10,1fr);gap:1px;padding:2px}
+.pick{min-height:0;padding:0;border:1px solid #444;border-radius:4px;background:#111;color:#fff;font-size:clamp(15px,1.8vw,24px);font-weight:900;line-height:1;touch-action:manipulation}
+.pick.active{background:#626262;border:2px solid #fff}
+.zone{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;padding:4px 0}
+.digit{font-family:Impact,"Arial Narrow","Helvetica Neue Condensed Bold","Arial Black",sans-serif;font-weight:800;line-height:.8;letter-spacing:-.055em;user-select:none;text-shadow:none;box-shadow:none;white-space:nowrap;transform-origin:center}
+#leftBig{color:var(--left)} #rightBig{color:var(--right)}
+.bottom{height:58px;display:grid;grid-template-columns:42px 150px 155px minmax(0,1fr) 320px;align-items:stretch;gap:5px;padding:4px 6px;background:#000;border-top:1px solid #222}
+.panel{border:1px solid #444;border-radius:7px;background:#050505;padding:5px 8px;min-width:0;overflow:hidden}
+.settingsBtn{width:42px;height:50px;border:1px solid #555;border-radius:8px;background:#111;color:#fff;font-weight:900;font-size:22px;align-self:center}
+.panelTitle{display:block;color:#aaa;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.panelValue{display:block;color:#fff;font-size:18px;font-weight:900;white-space:nowrap;margin-top:3px}
+.pacePanel{display:flex;flex-direction:column;justify-content:center}
+.pace{color:#fff;font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.timerPanel{display:grid;grid-template-columns:58px 1fr 76px;gap:8px;align-items:center}
+.resetBtn{height:44px;border-radius:7px;border:1px solid #555;background:#111;color:#fff;font-weight:900;font-size:11px}
+.resetIcon{display:block;font-size:21px;line-height:18px}
+.elapsed{font-variant-numeric:tabular-nums;font-family:"Arial Black",Arial,sans-serif;font-size:20px;font-weight:900;white-space:nowrap;text-align:center}
+.startStop{height:44px;border-radius:7px;border:2px solid #fff;background:#fff;color:#000;font-weight:900;font-size:14px}
+.startStop.running{background:#222;color:#fff;border-color:#aaa}
+dialog{border:1px solid #555;border-radius:14px;background:#151515;color:#fff;width:min(760px,94vw);max-height:88vh;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.72)}
+.settings{padding:16px}
+.settings h2{margin:0 0 14px;font-size:20px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+select{width:100%;height:46px;border-radius:9px;border:1px solid #555;background:#222;color:#fff;padding:0 10px;font-size:16px}
+.colorGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.colorPanel{border:1px solid #444;border-radius:10px;padding:10px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid #777}
+.colorRow{display:flex;align-items:center;gap:10px}
+input[type=color]{width:70px;height:48px;border:0;border-radius:8px;background:transparent;padding:0}
+.actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}
+.actionBtn{min-height:44px;border-radius:9px;border:1px solid #666;background:#222;color:#fff;font-weight:800;padding:0 16px}
+.primary{background:#fff;color:#000;border-color:#fff}
+.note{font-size:12px;color:#aaa;margin-top:12px;line-height:1.4}
+@media(max-width:900px){.bottom{grid-template-columns:40px 125px 130px minmax(0,1fr) 275px}.panelValue{font-size:16px}.pace{font-size:11px}.timerPanel{grid-template-columns:52px 1fr 68px}.elapsed{font-size:17px}}
+@media (orientation:portrait){.rotate{display:flex;position:absolute;inset:0;background:#000;color:#fff;z-index:99;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:24px;font-weight:900}#app{visibility:hidden}}
+</style>
 </head>
 <body>
 <div class="rotate">Rotate your iPad to landscape to use sk8nfst Lap Board.</div>
 <div id="app">
-  <div class="toolbar">
-    <div class="brand">sk8nfst Lap Board</div>
-    <button class="settingsBtn" id="settingsBtn" type="button">⚙ Settings</button>
-  </div>
-
-  <main class="board" id="board" aria-label="Speed skating lap board">
-    <div class="rail" id="leftRail" aria-label="Left digit choices"></div>
+  <main class="board">
+    <div class="rail" id="leftRail"></div>
     <div class="zone"><div class="digit" id="leftBig">4</div></div>
     <div class="zone"><div class="digit" id="rightBig">7</div></div>
-    <div class="rail" id="rightRail" aria-label="Right digit choices"></div>
+    <div class="rail" id="rightRail"></div>
   </main>
-
-  <div class="bottom">
-    <div class="coach" aria-live="polite">
-      <strong id="raceInfo">1500 m · Target 2:00.00</strong>
-      <span id="paceInfo">27.0 · 30.0 · 31.0 · 32.0</span>
-    </div>
-    <div class="timerWrap">
+  <footer class="bottom">
+    <button class="settingsBtn" id="settingsBtn" type="button" aria-label="Settings">⚙</button>
+    <div class="panel"><span class="panelTitle">Distance</span><span class="panelValue" id="distanceDisplay">1500 m</span></div>
+    <div class="panel"><span class="panelTitle">Target time</span><span class="panelValue" id="targetDisplay">2:00</span></div>
+    <div class="panel pacePanel"><span class="panelTitle">Target lap times</span><span class="pace" id="paceInfo">27 · 30 · 31 · 32</span></div>
+    <div class="panel timerPanel">
+      <button class="resetBtn" id="resetTimer" type="button"><span class="resetIcon">↻</span>RESET</button>
       <span class="elapsed" id="elapsed">0:00.00</span>
       <button class="startStop" id="startStop" type="button">START</button>
     </div>
-  </div>
+  </footer>
 </div>
 
 <dialog id="settingsDialog">
-  <div class="settings">
-    <h2>sk8nfst Lap Board Settings</h2>
-    <div class="grid">
-      <div>
-        <label for="distance">Distance</label>
-        <select id="distance">
-          <option value="1000">1000 m</option>
-          <option value="1500" selected>1500 m</option>
-          <option value="3000">3000 m</option>
-          <option value="5000">5000 m</option>
-          <option value="10000">10,000 m</option>
-        </select>
-      </div>
-      <div>
-        <label for="target">Target finish time</label>
-        <select id="target"></select>
-      </div>
-    </div>
+<div class="settings">
+<h2>sk8nfst Lap Board Settings</h2>
+<div class="grid">
+<div><label for="distance">Distance</label><select id="distance">
+<option value="1000">1000 m</option>
+<option value="1500" selected>1500 m</option>
+<option value="3000">3000 m</option>
+<option value="5000">5000 m</option>
+<option value="10000">10,000 m</option>
+</select></div>
+<div><label for="target">Target finish time</label><select id="target"></select></div>
+</div>
 
-    <div class="colorGrid">
-      <div class="colorPanel">
-        <label>Left number colour</label>
-        <div class="presets" data-side="left">
-          <button class="swatch" type="button" data-color="#ff3030" style="background:#ff3030" aria-label="Red"></button>
-          <button class="swatch" type="button" data-color="#ffe600" style="background:#ffe600" aria-label="Yellow"></button>
-          <button class="swatch" type="button" data-color="#37ff18" style="background:#37ff18" aria-label="Green"></button>
-          <button class="swatch" type="button" data-color="#00e5ff" style="background:#00e5ff" aria-label="Cyan"></button>
-          <button class="swatch" type="button" data-color="#ffffff" style="background:#fff" aria-label="White"></button>
-          <button class="swatch" type="button" data-color="#ff8500" style="background:#ff8500" aria-label="Orange"></button>
-        </div>
-        <div class="colorRow"><input id="leftColor" type="color" value="#ff3030"><span>Custom colour</span></div>
-      </div>
-      <div class="colorPanel">
-        <label>Right number colour</label>
-        <div class="presets" data-side="right">
-          <button class="swatch" type="button" data-color="#ff3030" style="background:#ff3030" aria-label="Red"></button>
-          <button class="swatch" type="button" data-color="#ffe600" style="background:#ffe600" aria-label="Yellow"></button>
-          <button class="swatch" type="button" data-color="#37ff18" style="background:#37ff18" aria-label="Green"></button>
-          <button class="swatch" type="button" data-color="#00e5ff" style="background:#00e5ff" aria-label="Cyan"></button>
-          <button class="swatch" type="button" data-color="#ffffff" style="background:#fff" aria-label="White"></button>
-          <button class="swatch" type="button" data-color="#ff8500" style="background:#ff8500" aria-label="Orange"></button>
-        </div>
-        <div class="colorRow"><input id="rightColor" type="color" value="#ff3030"><span>Custom colour</span></div>
-      </div>
-    </div>
+<div class="colorGrid">
+<div class="colorPanel"><label>Left number colour</label><div class="presets" data-side="left">
+<button class="swatch" type="button" data-color="#ff3030" style="background:#ff3030" aria-label="Red"></button>
+<button class="swatch" type="button" data-color="#ffe600" style="background:#ffe600" aria-label="Yellow"></button>
+<button class="swatch" type="button" data-color="#37ff18" style="background:#37ff18" aria-label="Green"></button>
+<button class="swatch" type="button" data-color="#00e5ff" style="background:#00e5ff" aria-label="Cyan"></button>
+<button class="swatch" type="button" data-color="#ffffff" style="background:#fff" aria-label="White"></button>
+<button class="swatch" type="button" data-color="#ff8500" style="background:#ff8500" aria-label="Orange"></button>
+</div><div class="colorRow"><input id="leftColor" type="color" value="#ff3030"><span>Custom colour</span></div></div>
+<div class="colorPanel"><label>Right number colour</label><div class="presets" data-side="right">
+<button class="swatch" type="button" data-color="#ff3030" style="background:#ff3030" aria-label="Red"></button>
+<button class="swatch" type="button" data-color="#ffe600" style="background:#ffe600" aria-label="Yellow"></button>
+<button class="swatch" type="button" data-color="#37ff18" style="background:#37ff18" aria-label="Green"></button>
+<button class="swatch" type="button" data-color="#00e5ff" style="background:#00e5ff" aria-label="Cyan"></button>
+<button class="swatch" type="button" data-color="#ffffff" style="background:#fff" aria-label="White"></button>
+<button class="swatch" type="button" data-color="#ff8500" style="background:#ff8500" aria-label="Orange"></button>
+</div><div class="colorRow"><input id="rightColor" type="color" value="#f10ad7"><span>Custom colour</span></div></div>
+</div>
 
-    <div class="actions">
-      <button class="actionBtn" id="resetTimer" type="button">Reset stopwatch</button>
-      <button class="actionBtn primary" id="doneSettings" type="button">Done</button>
-    </div>
-    <div class="note">The board digits are independent of the stopwatch and pacing display. For example, the board can show 47 while the coach is timing a 24.70, 34.70, or 44.70 lap.</div>
-  </div>
+<p class="note">1000 m, 1500 m, 3000 m and 5000 m use the pacing pattern from your uploaded LT lap-time schedule. For 10,000 m, all 25 × 400 m laps use an equal target pace based on the selected finish time.</p>
+<div class="actions"><button class="actionBtn primary" id="doneSettings" type="button">Done</button></div>
+</div>
 </dialog>
 
 <script>
 (() => {
-  const $ = s => document.querySelector(s);
-  const root = document.documentElement;
-  const leftRail = $('#leftRail'), rightRail = $('#rightRail');
-  const leftBig = $('#leftBig'), rightBig = $('#rightBig');
-  const elapsedEl = $('#elapsed'), startStop = $('#startStop');
-  const settingsDialog = $('#settingsDialog'), settingsBtn = $('#settingsBtn');
-  const doneSettings = $('#doneSettings'), resetTimer = $('#resetTimer');
-  const distance = $('#distance'), target = $('#target');
-  const raceInfo = $('#raceInfo'), paceInfo = $('#paceInfo');
-  const leftColor = $('#leftColor'), rightColor = $('#rightColor');
+const chartSchedules={"1000":[["1:12",[17,27,28]],["1:13",[17,27,29]],["1:14",[17,28,29]],["1:15",[17,28,30]],["1:16",[17,28,31]],["1:17",[18,28,31]],["1:18",[18,29,31]],["1:19",[18,29,32]],["1:20",[18,30,32]],["1:21",[19,30,32]],["1:23",[19,31,33]],["1:25",[19,32,34]],["1:27",[20,33,34]],["1:29",[20,34,35]],["1:31",[20,35,36]],["1:33",[21,35,37]],["1:35",[21,36,38]],["1:37",[21,37,39]],["1:39",[22,37,40]],["1:41",[22,38,41]],["1:43",[22,39,42]],["1:45",[22,40,43]],["1:47",[23,41,43]],["1:49",[23,42,44]],["1:51",[23,43,45]],["1:53",[24,43,46]],["1:55",[24,44,47]],["1:57",[24,45,48]],["1:59",[24,46,49]],["2:01",[25,47,49]],["2:03",[25,47,51]],["2:05",[25,48,52]],["2:07",[26,49,52]],["2:09",[26,50,53]],["2:10",[26,51,53]]],"1500":[["1:50",[25,27,28,30]],["1:52",[25,28,29,30]],["1:54",[26,28,29,31]],["1:56",[26,29,30,31]],["1:58",[26,29,31,32]],["2:00",[27,30,31,32]],["2:03",[27,31,32,33]],["2:06",[28,31,32,35]],["2:09",[28,32,33,36]],["2:12",[29,33,34,36]],["2:15",[29,34,35,37]],["2:18",[29,35,36,38]],["2:21",[30,36,37,38]],["2:24",[30,36,38,40]],["2:27",[31,37,38,41]],["2:30",[31,38,39,42]],["2:33",[32,39,40,42]],["2:36",[32,40,41,43]],["2:39",[32,41,42,44]],["2:42",[33,42,43,44]],["2:45",[33,43,44,45]],["2:48",[34,43,45,46]],["2:51",[34,44,45,48]],["2:54",[34,45,46,49]],["2:57",[35,46,47,49]],["3:00",[35,47,48,50]],["3:03",[35,48,49,51]],["3:06",[36,48,50,52]],["3:10",[36,49,52,53]]],"3000":[["3:52",[18,30,30,30,31,31,31,31]],["3:56",[19,30,30,31,31,31,32,32]],["3:59",[19,31,31,31,31,32,32,32]],["4:01",[19,31,31,32,32,32,32,32]],["4:03",[19,32,32,32,32,32,32,32]],["4:07",[19,32,32,32,33,33,33,33]],["4:09",[20,32,32,33,33,33,33,33]],["4:11",[20,33,33,33,33,33,33,33]],["4:15",[20,33,33,33,34,34,34,34]],["4:15",[20,33,33,33,34,34,34,34]],["4:16",[20,33,33,34,34,34,34,34]],["4:20",[20,34,34,34,34,34,35,35]],["4:21",[20,34,34,34,34,35,35,35]],["4:22",[20,34,34,34,35,35,35,35]],["4:28",[20,34,35,35,36,36,36,36]],["4:30",[20,35,35,36,36,36,36,36]],["4:31",[21,35,35,36,36,36,36,36]],["4:36",[21,35,36,36,37,37,37,37]],["4:38",[21,36,36,37,37,37,37,37]],["4:38",[21,36,36,37,37,37,37,37]],["4:40",[21,37,37,37,37,37,37,37]],["4:43",[22,37,37,37,37,37,38,38]],["4:45",[22,37,37,37,38,38,38,38]],["4:46",[22,37,37,38,38,38,38,38]],["4:50",[22,38,38,38,38,38,39,39]],["4:53",[23,38,38,38,39,39,39,39]],["4:56",[23,39,39,39,39,39,39,39]],["4:58",[23,39,39,39,39,39,40,40]],["5:01",[23,39,39,40,40,40,40,40]],["5:04",[23,40,40,40,40,40,40,41]],["5:08",[24,40,40,40,41,41,41,41]],["5:08",[24,40,40,40,41,41,41,41]],["5:13",[24,41,41,41,41,41,42,42]],["5:14",[24,41,41,41,41,42,42,42]],["5:17",[25,41,41,42,42,42,42,42]],["5:19",[25,42,42,42,42,42,42,42]],["5:21",[25,42,42,42,42,42,43,43]],["5:23",[25,42,42,42,43,43,43,43]],["5:27",[25,43,43,43,43,43,43,44]],["5:30",[26,43,43,43,43,44,44,44]],["5:32",[26,43,43,44,44,44,44,44]],["5:35",[26,43,44,44,44,44,45,45]],["5:36",[26,44,44,44,44,44,45,45]],["5:38",[26,44,44,44,45,45,45,45]],["5:43",[26,45,45,45,45,45,46,46]]],"5000":[["6:34",[18,30,30,30,31,31,31,31,32,32,32,33,33]],["6:39",[19,30,30,31,31,31,32,32,32,32,33,33,33]],["6:42",[19,31,31,31,31,32,32,32,32,32,33,33,33]],["6:45",[19,31,31,32,32,32,32,32,32,33,33,33,33]],["6:47",[19,32,32,32,32,32,32,32,32,33,33,33,33]],["6:52",[19,32,32,32,33,33,33,33,33,33,33,33,33]],["6:55",[20,32,32,33,33,33,33,33,33,33,33,33,34]],["7:00",[20,33,33,33,33,33,33,33,33,34,34,34,34]],["7:05",[20,33,33,33,34,34,34,34,34,34,34,34,34]],["7:08",[20,33,33,33,34,34,34,34,34,34,35,35,35]],["7:10",[20,33,33,34,34,34,34,34,34,35,35,35,35]],["7:15",[20,34,34,34,34,34,35,35,35,35,35,35,35]],["7:18",[20,34,34,34,34,35,35,35,35,35,35,36,36]],["7:22",[20,34,34,34,35,35,35,35,36,36,36,36,36]],["7:28",[20,34,35,35,36,36,36,36,36,36,36,36,36]],["7:30",[20,35,35,36,36,36,36,36,36,36,36,36,36]],["7:35",[21,35,35,36,36,36,36,36,36,37,37,37,37]],["7:41",[21,35,36,36,37,37,37,37,37,37,37,37,37]],["7:43",[21,36,36,37,37,37,37,37,37,37,37,37,37]],["7:45",[21,36,36,37,37,37,37,37,37,37,37,38,38]],["7:49",[21,37,37,37,37,37,37,37,37,38,38,38,38]],["7:53",[22,37,37,37,37,37,38,38,38,38,38,38,38]],["7:57",[22,37,37,37,38,38,38,38,38,38,38,39,39]],["8:01",[22,37,37,38,38,38,38,38,39,39,39,39,39]],["8:07",[22,38,38,38,38,38,39,39,39,39,39,40,40]],["8:12",[23,38,38,38,39,39,39,39,39,40,40,40,40]],["8:16",[23,39,39,39,39,39,39,39,40,40,40,40,40]],["8:20",[23,39,39,39,39,39,40,40,40,40,40,41,41]],["8:25",[23,39,39,40,40,40,40,40,40,41,41,41,41]],["8:31",[23,40,40,40,40,40,40,41,41,41,41,42,42]],["8:36",[24,40,40,40,41,41,41,41,41,41,42,42,42]],["8:38",[24,40,40,40,41,41,41,41,42,42,42,42,42]],["8:43",[24,41,41,41,41,41,42,42,42,42,42,42,42]],["8:46",[24,41,41,41,41,42,42,42,42,42,42,43,43]],["8:50",[25,41,41,42,42,42,42,42,42,42,43,43,43]],["8:53",[25,42,42,42,42,42,42,42,42,43,43,43,43]],["8:58",[25,42,42,42,42,42,43,43,43,43,43,44,44]],["9:02",[25,42,42,42,43,43,43,43,43,44,44,44,44]],["9:07",[25,43,43,43,43,43,43,44,44,44,44,44,44]],["9:12",[26,43,43,43,43,44,44,44,44,44,44,45,45]],["9:16",[26,43,43,44,44,44,44,44,44,45,45,45,45]],["9:20",[26,43,44,44,44,44,45,45,45,45,45,45,45]],["9:24",[26,44,44,44,44,44,45,45,45,45,46,46,46]],["9:30",[26,44,44,44,45,45,45,45,46,46,46,47,47]],["9:35",[26,45,45,45,45,45,46,46,46,46,46,47,47]]]};
+const $=s=>document.querySelector(s), root=document.documentElement;
+const leftRail=$('#leftRail'),rightRail=$('#rightRail'),leftBig=$('#leftBig'),rightBig=$('#rightBig');
+const elapsed=$('#elapsed'),startStop=$('#startStop'),settingsDialog=$('#settingsDialog'),settingsBtn=$('#settingsBtn'),done=$('#doneSettings'),reset=$('#resetTimer');
+const distance=$('#distance'),target=$('#target'),distanceDisplay=$('#distanceDisplay'),targetDisplay=$('#targetDisplay'),paceInfo=$('#paceInfo'),leftColor=$('#leftColor'),rightColor=$('#rightColor');
+let left=Number(localStorage.getItem('lap-left')||4),right=Number(localStorage.getItem('lap-right')||7);
+let running=false,startAt=0,stored=0,raf=0;
 
-  let left = Number(localStorage.getItem('lap-left') || 4);
-  let right = Number(localStorage.getItem('lap-right') || 7);
-  let running = false, startTime = 0, storedMs = 0, raf = 0;
+function buildRail(host,side){for(let n=0;n<10;n++){const b=document.createElement('button');b.type='button';b.className='pick';b.textContent=n;b.setAttribute('aria-label',side+' digit '+n);b.addEventListener('click',()=>{if(side==='left')left=n;else right=n;renderBoard()});host.appendChild(b)}}
+function renderBoard(){leftBig.textContent=left;rightBig.textContent=right;[...leftRail.children].forEach((b,i)=>b.classList.toggle('active',i===left));[...rightRail.children].forEach((b,i)=>b.classList.toggle('active',i===right));localStorage.setItem('lap-left',left);localStorage.setItem('lap-right',right);requestAnimationFrame(fitDigits)}
+function fitDigits(){[leftBig,rightBig].forEach(el=>{const z=el.parentElement,maxH=Math.max(40,z.clientHeight-14),maxW=Math.max(40,z.clientWidth-12);el.style.transform='none';el.style.fontSize=Math.max(80,maxH*1.12)+'px';const r=el.getBoundingClientRect();const scale=Math.min(1,maxW/Math.max(1,r.width),maxH/Math.max(1,r.height));el.style.transform=`scale(${Math.max(.1,scale)})`})}
 
-  const ranges = {
-    1000:{min:60.37,max:130,def:75,opening:17,lap:29},
-    1500:{min:95.17,max:190,def:120,opening:27,lap:31},
-    3000:{min:207.42,max:360,def:240,opening:20,lap:34.5},
-    5000:{min:353.52,max:575,def:420,opening:20,lap:35.5},
-    10000:{min:740.69,max:1050,def:780,opening:26,lap:31.4}
-  };
-
-  function buildRail(host, side){
-    for(let n=0;n<10;n++){
-      const b=document.createElement('button');
-      b.type='button'; b.className='pick'; b.textContent=String(n);
-      b.setAttribute('aria-label',`${side} digit ${n}`);
-      b.addEventListener('click',()=>{ side==='left' ? left=n : right=n; renderBoard(); });
-      host.appendChild(b);
-    }
+function secToLabel(sec){const m=Math.floor(sec/60),s=sec-m*60;return `${m}:${s.toFixed(0).padStart(2,'0')}`}
+function parseLabel(label){const p=label.split(':').map(Number);return p.length===2?p[0]*60+p[1]:Number(label)}
+function tenKRows(){
+  const rows=[];
+  // 12:20 through 17:30 in 5-second steps, equal 400 m laps.
+  for(let sec=740;sec<=1050;sec+=5){
+    const pace=sec/25;
+    rows.push([secToLabel(sec),Array(25).fill(Number(pace.toFixed(2)))]);
   }
+  return rows;
+}
+function rowsForDistance(){return distance.value==='10000'?tenKRows():(chartSchedules[distance.value]||[])}
 
-  function renderBoard(){
-    leftBig.textContent=String(left); rightBig.textContent=String(right);
-    [...leftRail.children].forEach((b,i)=>b.classList.toggle('active',i===left));
-    [...rightRail.children].forEach((b,i)=>b.classList.toggle('active',i===right));
-    localStorage.setItem('lap-left',String(left));
-    localStorage.setItem('lap-right',String(right));
-    requestAnimationFrame(fitDigits);
+function populateTargets(){
+  const rows=rowsForDistance();target.innerHTML='';
+  rows.forEach((r,i)=>{const o=document.createElement('option');o.value=i;o.textContent=r[0];target.appendChild(o)});
+  const saved=localStorage.getItem('target-'+distance.value);
+  let idx=saved!==null?Number(saved):-1;
+  if(!(idx>=0&&idx<rows.length)){
+    if(distance.value==='1500')idx=rows.findIndex(r=>r[0]==='2:00');
+    else if(distance.value==='10000')idx=rows.findIndex(r=>r[0]==='13:00');
+    else idx=0;
+    if(idx<0)idx=0;
   }
-
-  function fitDigits(){
-    [leftBig,rightBig].forEach(el=>{
-      const zone=el.parentElement;
-      const maxH=Math.max(40,zone.clientHeight-12);
-      const maxW=Math.max(40,zone.clientWidth-12);
-      el.style.transform='none';
-      el.style.fontSize=Math.max(80,maxH*1.15)+'px';
-      const rect=el.getBoundingClientRect();
-      const scale=Math.min(1,maxW/Math.max(rect.width,1),maxH/Math.max(rect.height,1));
-      el.style.transform=`scale(${Math.max(.1,scale)})`;
-    });
+  target.value=idx;updateCoach();
+}
+function formatPaceValue(v){return Number.isInteger(v)?String(v):Number(v).toFixed(2)}
+function updateCoach(){
+  const rows=rowsForDistance(),idx=Math.max(0,Math.min(rows.length-1,Number(target.value)||0)),row=rows[idx];
+  localStorage.setItem('distance',distance.value);localStorage.setItem('target-'+distance.value,idx);
+  distanceDisplay.textContent=Number(distance.value).toLocaleString()+' m';
+  targetDisplay.textContent=row[0];
+  if(distance.value==='10000'){
+    paceInfo.textContent='25 laps × '+formatPaceValue(row[1][0])+' s';
+  } else {
+    paceInfo.textContent=row[1].map(formatPaceValue).join(' · ');
   }
+}
 
-  const fmtSeconds = sec => {
-    const m=Math.floor(sec/60), s=sec-m*60;
-    return `${m}:${s.toFixed(2).padStart(5,'0')}`;
-  };
+function fmt(ms){const h=Math.floor(Math.max(0,ms)/10),hh=h%100,whole=Math.floor(h/100),s=whole%60,m=Math.floor(whole/60);return `${m}:${String(s).padStart(2,'0')}.${String(hh).padStart(2,'0')}`}
+function nowMs(){return stored+(running?(performance.now()-startAt):0)}
+function tick(){elapsed.textContent=fmt(nowMs());if(running)raf=requestAnimationFrame(tick)}
+function toggle(){if(!running){startAt=performance.now();running=true;startStop.textContent='STOP';startStop.classList.add('running');tick()}else{stored=nowMs();running=false;if(raf)cancelAnimationFrame(raf);elapsed.textContent=fmt(stored);startStop.textContent='START';startStop.classList.remove('running')}}
+function resetWatch(){running=false;if(raf)cancelAnimationFrame(raf);stored=0;startAt=0;elapsed.textContent='0:00.00';startStop.textContent='START';startStop.classList.remove('running')}
 
-  function populateTargets(){
-    const cfg=ranges[distance.value];
-    const vals=[cfg.min];
-    for(let t=Math.ceil(cfg.min); t<=cfg.max; t++) vals.push(t);
-    target.innerHTML='';
-    vals.forEach(v=>{
-      const o=document.createElement('option');
-      o.value=String(v); o.textContent=fmtSeconds(v);
-      target.appendChild(o);
-    });
-    const saved=Number(localStorage.getItem('target-'+distance.value));
-    const wanted=Number.isFinite(saved)&&saved>=cfg.min&&saved<=cfg.max?saved:cfg.def;
-    let closest=vals[0];
-    vals.forEach(v=>{ if(Math.abs(v-wanted)<Math.abs(closest-wanted)) closest=v; });
-    target.value=String(closest);
-    updateCoach();
-  }
+function setColor(side,color){root.style.setProperty(side==='left'?'--left':'--right',color);localStorage.setItem(side+'Color',color);if(side==='left')leftColor.value=color;else rightColor.value=color}
+document.querySelectorAll('.presets').forEach(g=>{const side=g.dataset.side;g.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>setColor(side,b.dataset.color)))})
+leftColor.addEventListener('input',()=>setColor('left',leftColor.value));rightColor.addEventListener('input',()=>setColor('right',rightColor.value));
 
-  function updateCoach(){
-    const total=Number(target.value);
-    const d=Number(distance.value);
-    localStorage.setItem('distance',String(d));
-    localStorage.setItem('target-'+d,String(total));
-    raceInfo.textContent=`${d.toLocaleString()} m · Target ${fmtSeconds(total)}`;
+settingsBtn.addEventListener('click',()=>settingsDialog.showModal());done.addEventListener('click',()=>settingsDialog.close());
+reset.addEventListener('click',resetWatch);startStop.addEventListener('click',toggle);distance.addEventListener('change',populateTargets);target.addEventListener('change',updateCoach);
 
-    const cfg=ranges[d];
-    const factor=total/cfg.def;
-    const count = d===1000?3 : d===1500?4 : d===3000?8 : d===5000?13 : 25;
-    const laps=[];
-    for(let i=0;i<count;i++){
-      const base=i===0?cfg.opening:cfg.lap;
-      laps.push((base*factor).toFixed(1));
-    }
-    paceInfo.textContent=laps.join(' · ');
-  }
-
-  function fmtMs(ms){
-    ms=Math.max(0,ms);
-    const hs=Math.floor(ms/10), hundredths=hs%100;
-    const whole=Math.floor(hs/100), seconds=whole%60, minutes=Math.floor(whole/60);
-    return `${minutes}:${String(seconds).padStart(2,'0')}.${String(hundredths).padStart(2,'0')}`;
-  }
-  const currentMs=()=>storedMs+(running?(performance.now()-startTime):0);
-
-  function tick(){
-    elapsedEl.textContent=fmtMs(currentMs());
-    if(running) raf=requestAnimationFrame(tick);
-  }
-
-  function toggleTimer(){
-    if(!running){
-      startTime=performance.now(); running=true;
-      startStop.textContent='STOP'; startStop.classList.add('running'); tick();
-    } else {
-      storedMs=currentMs(); running=false;
-      if(raf) cancelAnimationFrame(raf);
-      elapsedEl.textContent=fmtMs(storedMs);
-      startStop.textContent='START'; startStop.classList.remove('running');
-    }
-  }
-
-  function resetWatch(){
-    running=false;
-    if(raf) cancelAnimationFrame(raf);
-    storedMs=0; startTime=0; elapsedEl.textContent='0:00.00';
-    startStop.textContent='START'; startStop.classList.remove('running');
-  }
-
-  function setColor(side,color){
-    root.style.setProperty(side==='left'?'--left':'--right',color);
-    localStorage.setItem(side+'Color',color);
-    if(side==='left') leftColor.value=color; else rightColor.value=color;
-  }
-
-  document.querySelectorAll('.presets').forEach(group=>{
-    const side=group.dataset.side;
-    group.querySelectorAll('.swatch').forEach(btn=>{
-      btn.addEventListener('click',()=>setColor(side,btn.dataset.color));
-    });
-  });
-
-  leftColor.addEventListener('input',()=>setColor('left',leftColor.value));
-  rightColor.addEventListener('input',()=>setColor('right',rightColor.value));
-
-  settingsBtn.addEventListener('click',()=>settingsDialog.showModal());
-  doneSettings.addEventListener('click',()=>settingsDialog.close());
-  resetTimer.addEventListener('click',resetWatch);
-  startStop.addEventListener('click',toggleTimer);
-  distance.addEventListener('change',populateTargets);
-  target.addEventListener('change',updateCoach);
-
-  const savedDistance=localStorage.getItem('distance');
-  if(savedDistance && ranges[savedDistance]) distance.value=savedDistance;
-
-  const savedLeftColor=localStorage.getItem('leftColor') || '#ff3030';
-  const savedRightColor=localStorage.getItem('rightColor') || '#ff3030';
-  setColor('left',savedLeftColor);
-  setColor('right',savedRightColor);
-
-  buildRail(leftRail,'left');
-  buildRail(rightRail,'right');
-  renderBoard();
-  populateTargets();
-
-  addEventListener('resize',()=>requestAnimationFrame(fitDigits));
-  addEventListener('orientationchange',()=>setTimeout(fitDigits,250));
-
-  if('serviceWorker' in navigator){
-    addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-  }
+const sd=localStorage.getItem('distance');if(sd&&['1000','1500','3000','5000','10000'].includes(sd))distance.value=sd;
+setColor('left',localStorage.getItem('leftColor')||'#ff3030');setColor('right',localStorage.getItem('rightColor')||'#f10ad7');
+buildRail(leftRail,'left');buildRail(rightRail,'right');renderBoard();populateTargets();
+addEventListener('resize',()=>requestAnimationFrame(fitDigits));addEventListener('orientationchange',()=>setTimeout(fitDigits,200));
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 })();
 </script>
 </body>

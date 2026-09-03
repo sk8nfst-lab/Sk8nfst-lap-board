@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="sk8nfst Lap Board">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>sk8nfst Lap Board</title>
+  <style>
+    :root{--left:#ff3030;--right:#ff3030;--rail:52px;--coachH:52px}
+    *{box-sizing:border-box}
+    html,body{margin:0;background:#000;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;overscroll-behavior:none}
+    body{min-height:100vh}
+    button,select,input{font:inherit}
+    #app{min-height:100vh;background:#000;display:flex;flex-direction:column}
+    .rotate{display:none}
+    .toolbar{height:42px;display:flex;align-items:center;justify-content:space-between;padding:4px 8px;background:#000}
+    .brand{font-weight:900;font-size:14px;letter-spacing:.02em;color:#fff}
+    .settingsBtn{min-width:86px;height:34px;border:1px solid #555;border-radius:8px;background:#111;color:#fff;font-weight:800}
+    .board{flex:1;min-height:0;display:grid;grid-template-columns:var(--rail) minmax(0,1fr) minmax(0,1fr) var(--rail);background:#000;overflow:hidden}
+    .rail{display:grid;grid-template-rows:repeat(10,1fr);gap:1px;padding:2px}
+    .pick{border:1px solid #444;border-radius:4px;background:#111;color:#fff;font-size:clamp(17px,2vw,28px);font-weight:900;line-height:1;min-height:0;padding:0;touch-action:manipulation}
+    .pick.active{background:#333;border:2px solid #fff}
+    .zone{min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#000;padding:4px 0}
+    .digit{
+      font-family:Impact,"Arial Narrow","Arial Black",sans-serif;
+      font-weight:900;
+      line-height:.82;
+      letter-spacing:-.07em;
+      user-select:none;
+      text-shadow:none;
+      box-shadow:none;
+      white-space:nowrap;
+      transform-origin:center;
+    }
+    #leftBig{color:var(--left)}
+    #rightBig{color:var(--right)}
+    .bottom{
+      min-height:var(--coachH);display:grid;grid-template-columns:minmax(0,1fr) auto;
+      align-items:center;gap:10px;padding:4px 8px;background:#070707;border-top:1px solid #222
+    }
+    .coach{min-width:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:#d7d7d7;font-weight:700}
+    .coach strong{font-size:13px;color:#fff}
+    .timerWrap{display:flex;align-items:center;gap:8px;justify-self:end}
+    .elapsed{font-variant-numeric:tabular-nums;font-family:"Arial Black",Arial,sans-serif;font-size:clamp(18px,2vw,26px);font-weight:900;white-space:nowrap}
+    .startStop{height:42px;min-width:92px;border-radius:8px;border:2px solid #fff;background:#fff;color:#000;font-weight:900;font-size:16px}
+    .startStop.running{background:#222;color:#fff;border-color:#aaa}
+    dialog{border:1px solid #555;border-radius:14px;background:#151515;color:#fff;width:min(760px,94vw);max-height:88vh;padding:0}
+    dialog::backdrop{background:rgba(0,0,0,.7)}
+    .settings{padding:16px}
+    .settings h2{margin:0 0 14px;font-size:20px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    label{display:block;font-size:13px;font-weight:800;margin-bottom:6px}
+    select{width:100%;height:46px;border-radius:9px;border:1px solid #555;background:#222;color:#fff;padding:0 10px;font-size:16px}
+    .colorGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+    .colorPanel{border:1px solid #444;border-radius:10px;padding:10px}
+    .presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+    .swatch{width:44px;height:44px;border-radius:50%;border:3px solid #777}
+    .colorRow{display:flex;align-items:center;gap:10px}
+    input[type=color]{width:70px;height:48px;border:0;border-radius:8px;background:transparent;padding:0}
+    .actions{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+    .actionBtn{min-height:44px;border-radius:9px;border:1px solid #666;background:#222;color:#fff;font-weight:800;padding:0 16px}
+    .primary{background:#fff;color:#000;border-color:#fff}
+    .note{font-size:12px;color:#aaa;margin-top:12px;line-height:1.35}
+    @media (orientation:portrait){
+      .rotate{display:flex;position:absolute;inset:0;background:#000;color:#fff;z-index:99;align-items:center;justify-content:center;text-align:center;padding:30px;font-size:24px;font-weight:900}
+      #app{visibility:hidden}
+    }
+  </style>
+</head>
+<body>
+<div class="rotate">Rotate your iPad to landscape to use sk8nfst Lap Board.</div>
+<div id="app">
+  <div class="toolbar">
+    <div class="brand">sk8nfst Lap Board</div>
+    <button class="settingsBtn" id="settingsBtn" type="button">⚙ Settings</button>
+  </div>
+
+  <main class="board" id="board" aria-label="Speed skating lap board">
+    <div class="rail" id="leftRail" aria-label="Left digit choices"></div>
+    <div class="zone"><div class="digit" id="leftBig">4</div></div>
+    <div class="zone"><div class="digit" id="rightBig">7</div></div>
+    <div class="rail" id="rightRail" aria-label="Right digit choices"></div>
+  </main>
+
+  <div class="bottom">
+    <div class="coach" aria-live="polite">
+      <strong id="raceInfo">1500 m · Target 2:00.00</strong>
+      <span id="paceInfo">27.0 · 30.0 · 31.0 · 32.0</span>
+    </div>
+    <div class="timerWrap">
+      <span class="elapsed" id="elapsed">0:00.00</span>
+      <button class="startStop" id="startStop" type="button">START</button>
+    </div>
+  </div>
+</div>
+
+<dialog id="settingsDialog">
+  <div class="settings">
+    <h2>sk8nfst Lap Board Settings</h2>
+    <div class="grid">
+      <div>
+        <label for="distance">Distance</label>
+        <select id="distance">
+          <option value="1000">1000 m</option>
+          <option value="1500" selected>1500 m</option>
+          <option value="3000">3000 m</option>
+          <option value="5000">5000 m</option>
+          <option value="10000">10,000 m</option>
+        </select>
+      </div>
+      <div>
+        <label for="target">Target finish time</label>
+        <select id="target"></select>
+      </div>
+    </div>
+
+    <div class="colorGrid">
+      <div class="colorPanel">
+        <label>Left number colour</label>
+        <div class="presets" data-side="left">
+          <button class="swatch" type="button" data-color="#ff3030" style="background:#ff3030" aria-label="Red"></button>
+          <button class="swatch" type="button" data-color="#ffe600" style="background:#ffe600" aria-label="Yellow"></button>
+          <button class="swatch" type="button" data-color="#37ff18" style="background:#37ff18" aria-label="Green"></button>
+          <button class="swatch" type="button" data-color="#00e5ff" style="background:#00e5ff" aria-label="Cyan"></button>
+          <button class="swatch" type="button" data-color="#ffffff" style="background:#fff" aria-label="White"></button>
+          <button class="swatch" type="button" data-color="#ff8500" style="background:#ff8500" aria-label="Orange"></button>
+        </div>
+        <div class="colorRow"><input id="leftColor" type="color" value="#ff3030"><span>Custom colour</span></div>
+      </div>
+      <div class="colorPanel">
+        <label>Right number colour</label>
+        <div class="presets" data-side="right">
+          <button class="swatch" type="button" data-color="#ff3030" style="background:#ff3030" aria-label="Red"></button>
+          <button class="swatch" type="button" data-color="#ffe600" style="background:#ffe600" aria-label="Yellow"></button>
+          <button class="swatch" type="button" data-color="#37ff18" style="background:#37ff18" aria-label="Green"></button>
+          <button class="swatch" type="button" data-color="#00e5ff" style="background:#00e5ff" aria-label="Cyan"></button>
+          <button class="swatch" type="button" data-color="#ffffff" style="background:#fff" aria-label="White"></button>
+          <button class="swatch" type="button" data-color="#ff8500" style="background:#ff8500" aria-label="Orange"></button>
+        </div>
+        <div class="colorRow"><input id="rightColor" type="color" value="#ff3030"><span>Custom colour</span></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="actionBtn" id="resetTimer" type="button">Reset stopwatch</button>
+      <button class="actionBtn primary" id="doneSettings" type="button">Done</button>
+    </div>
+    <div class="note">The board digits are independent of the stopwatch and pacing display. For example, the board can show 47 while the coach is timing a 24.70, 34.70, or 44.70 lap.</div>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const root = document.documentElement;
+  const leftRail = $('#leftRail'), rightRail = $('#rightRail');
+  const leftBig = $('#leftBig'), rightBig = $('#rightBig');
+  const elapsedEl = $('#elapsed'), startStop = $('#startStop');
+  const settingsDialog = $('#settingsDialog'), settingsBtn = $('#settingsBtn');
+  const doneSettings = $('#doneSettings'), resetTimer = $('#resetTimer');
+  const distance = $('#distance'), target = $('#target');
+  const raceInfo = $('#raceInfo'), paceInfo = $('#paceInfo');
+  const leftColor = $('#leftColor'), rightColor = $('#rightColor');
+
+  let left = Number(localStorage.getItem('lap-left') || 4);
+  let right = Number(localStorage.getItem('lap-right') || 7);
+  let running = false, startTime = 0, storedMs = 0, raf = 0;
+
+  const ranges = {
+    1000:{min:60.37,max:130,def:75,opening:17,lap:29},
+    1500:{min:95.17,max:190,def:120,opening:27,lap:31},
+    3000:{min:207.42,max:360,def:240,opening:20,lap:34.5},
+    5000:{min:353.52,max:575,def:420,opening:20,lap:35.5},
+    10000:{min:740.69,max:1050,def:780,opening:26,lap:31.4}
+  };
+
+  function buildRail(host, side){
+    for(let n=0;n<10;n++){
+      const b=document.createElement('button');
+      b.type='button'; b.className='pick'; b.textContent=String(n);
+      b.setAttribute('aria-label',`${side} digit ${n}`);
+      b.addEventListener('click',()=>{ side==='left' ? left=n : right=n; renderBoard(); });
+      host.appendChild(b);
+    }
+  }
+
+  function renderBoard(){
+    leftBig.textContent=String(left); rightBig.textContent=String(right);
+    [...leftRail.children].forEach((b,i)=>b.classList.toggle('active',i===left));
+    [...rightRail.children].forEach((b,i)=>b.classList.toggle('active',i===right));
+    localStorage.setItem('lap-left',String(left));
+    localStorage.setItem('lap-right',String(right));
+    requestAnimationFrame(fitDigits);
+  }
+
+  function fitDigits(){
+    [leftBig,rightBig].forEach(el=>{
+      const zone=el.parentElement;
+      const maxH=Math.max(40,zone.clientHeight-12);
+      const maxW=Math.max(40,zone.clientWidth-12);
+      el.style.transform='none';
+      el.style.fontSize=Math.max(80,maxH*1.15)+'px';
+      const rect=el.getBoundingClientRect();
+      const scale=Math.min(1,maxW/Math.max(rect.width,1),maxH/Math.max(rect.height,1));
+      el.style.transform=`scale(${Math.max(.1,scale)})`;
+    });
+  }
+
+  const fmtSeconds = sec => {
+    const m=Math.floor(sec/60), s=sec-m*60;
+    return `${m}:${s.toFixed(2).padStart(5,'0')}`;
+  };
+
+  function populateTargets(){
+    const cfg=ranges[distance.value];
+    const vals=[cfg.min];
+    for(let t=Math.ceil(cfg.min); t<=cfg.max; t++) vals.push(t);
+    target.innerHTML='';
+    vals.forEach(v=>{
+      const o=document.createElement('option');
+      o.value=String(v); o.textContent=fmtSeconds(v);
+      target.appendChild(o);
+    });
+    const saved=Number(localStorage.getItem('target-'+distance.value));
+    const wanted=Number.isFinite(saved)&&saved>=cfg.min&&saved<=cfg.max?saved:cfg.def;
+    let closest=vals[0];
+    vals.forEach(v=>{ if(Math.abs(v-wanted)<Math.abs(closest-wanted)) closest=v; });
+    target.value=String(closest);
+    updateCoach();
+  }
+
+  function updateCoach(){
+    const total=Number(target.value);
+    const d=Number(distance.value);
+    localStorage.setItem('distance',String(d));
+    localStorage.setItem('target-'+d,String(total));
+    raceInfo.textContent=`${d.toLocaleString()} m · Target ${fmtSeconds(total)}`;
+
+    const cfg=ranges[d];
+    const factor=total/cfg.def;
+    const count = d===1000?3 : d===1500?4 : d===3000?8 : d===5000?13 : 25;
+    const laps=[];
+    for(let i=0;i<count;i++){
+      const base=i===0?cfg.opening:cfg.lap;
+      laps.push((base*factor).toFixed(1));
+    }
+    paceInfo.textContent=laps.join(' · ');
+  }
+
+  function fmtMs(ms){
+    ms=Math.max(0,ms);
+    const hs=Math.floor(ms/10), hundredths=hs%100;
+    const whole=Math.floor(hs/100), seconds=whole%60, minutes=Math.floor(whole/60);
+    return `${minutes}:${String(seconds).padStart(2,'0')}.${String(hundredths).padStart(2,'0')}`;
+  }
+  const currentMs=()=>storedMs+(running?(performance.now()-startTime):0);
+
+  function tick(){
+    elapsedEl.textContent=fmtMs(currentMs());
+    if(running) raf=requestAnimationFrame(tick);
+  }
+
+  function toggleTimer(){
+    if(!running){
+      startTime=performance.now(); running=true;
+      startStop.textContent='STOP'; startStop.classList.add('running'); tick();
+    } else {
+      storedMs=currentMs(); running=false;
+      if(raf) cancelAnimationFrame(raf);
+      elapsedEl.textContent=fmtMs(storedMs);
+      startStop.textContent='START'; startStop.classList.remove('running');
+    }
+  }
+
+  function resetWatch(){
+    running=false;
+    if(raf) cancelAnimationFrame(raf);
+    storedMs=0; startTime=0; elapsedEl.textContent='0:00.00';
+    startStop.textContent='START'; startStop.classList.remove('running');
+  }
+
+  function setColor(side,color){
+    root.style.setProperty(side==='left'?'--left':'--right',color);
+    localStorage.setItem(side+'Color',color);
+    if(side==='left') leftColor.value=color; else rightColor.value=color;
+  }
+
+  document.querySelectorAll('.presets').forEach(group=>{
+    const side=group.dataset.side;
+    group.querySelectorAll('.swatch').forEach(btn=>{
+      btn.addEventListener('click',()=>setColor(side,btn.dataset.color));
+    });
+  });
+
+  leftColor.addEventListener('input',()=>setColor('left',leftColor.value));
+  rightColor.addEventListener('input',()=>setColor('right',rightColor.value));
+
+  settingsBtn.addEventListener('click',()=>settingsDialog.showModal());
+  doneSettings.addEventListener('click',()=>settingsDialog.close());
+  resetTimer.addEventListener('click',resetWatch);
+  startStop.addEventListener('click',toggleTimer);
+  distance.addEventListener('change',populateTargets);
+  target.addEventListener('change',updateCoach);
+
+  const savedDistance=localStorage.getItem('distance');
+  if(savedDistance && ranges[savedDistance]) distance.value=savedDistance;
+
+  const savedLeftColor=localStorage.getItem('leftColor') || '#ff3030';
+  const savedRightColor=localStorage.getItem('rightColor') || '#ff3030';
+  setColor('left',savedLeftColor);
+  setColor('right',savedRightColor);
+
+  buildRail(leftRail,'left');
+  buildRail(rightRail,'right');
+  renderBoard();
+  populateTargets();
+
+  addEventListener('resize',()=>requestAnimationFrame(fitDigits));
+  addEventListener('orientationchange',()=>setTimeout(fitDigits,250));
+
+  if('serviceWorker' in navigator){
+    addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+  }
+})();
+</script>
+</body>
+</html>

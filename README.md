@@ -4,3 +4,5 @@ Upload index.html, sw.js, manifest.json and both PNG icons to the root of the ex
 This build uses the demo's interpolated pacing schedules, not the full original chart. Whole-second displays are rounded; cumulative pace comparisons use unrounded actual timing and tenth-second targets. The final SPLIT stops the clock automatically; STOP ends early and RESET clears the race. Device testing is still required.
 
 V4.2: landscape manifest retained; portrait viewport rotates the app 90 degrees using CSS. This is a visual fallback, not an iPadOS orientation lock.
+
+V4.6: approved straight 1 with shortened angled top and straight 7; remaining digits retain V4.5 rendering.

@@ -8,3 +8,5 @@ V4.2: landscape manifest retained; portrait viewport rotates the app 90 degrees 
 V4.6: approved straight 1 with shortened angled top and straight 7; remaining digits retain V4.5 rendering.
 
 V4.7: Helvetica Bold throughout; custom straight 1 and 7 retained; approved 67 icons included.
+
+V4.8: all ten digits use Helvetica Bold (Arial fallback), with no custom 1 or 7 shapes.

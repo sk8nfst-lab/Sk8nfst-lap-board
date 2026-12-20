@@ -6,3 +6,5 @@ This build uses the demo's interpolated pacing schedules, not the full original 
 V4.2: landscape manifest retained; portrait viewport rotates the app 90 degrees using CSS. This is a visual fallback, not an iPadOS orientation lock.
 
 V4.6: approved straight 1 with shortened angled top and straight 7; remaining digits retain V4.5 rendering.
+
+V4.7: Helvetica Bold throughout; custom straight 1 and 7 retained; approved 67 icons included.

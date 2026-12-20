@@ -1,0 +1,4 @@
+# sk8nfst Lap Board V4
+Upload index.html, sw.js, manifest.json and both PNG icons to the root of the existing GitHub Pages repository, replacing matching files. Keep other repository files unless you know they are obsolete. Commit to the branch used by Pages. Open the published site in Safari and use Share > Add to Home Screen. If an old version persists, close and reopen the app online; if needed remove the home screen shortcut and clear website data for the site before reinstalling.
+
+This build uses the demo's interpolated pacing schedules, not the full original chart. Whole-second displays are rounded; cumulative pace comparisons use unrounded actual timing and tenth-second targets. The final SPLIT stops the clock automatically; STOP ends early and RESET clears the race. Device testing is still required.

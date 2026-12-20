@@ -1,2 +1,2 @@
-# SK8NFST Lap Board V5.1
-Upload all six files to the root of the GitHub Pages repository. Wait for deployment, then open the website online and reload. The settings button shows 5.1 and the settings panel shows V5.1 · Reference digits. If the old version persists, try a private browser window. The service worker uses network-first requests bypassing the browser HTTP cache, fresh installation requests and offline fallback. The V5.0 reference digit outlines and pacing functionality are unchanged. Pacing uses interpolated schedules.
+# SK8NFST Lap Board V5.2
+Upload all six files to the repository root. Wait for GitHub Pages deployment and reload online. Settings shows 5.2. All ten large digits use hand-defined smooth vector outlines based on the reference. Pacing uses interpolated schedules. Offline functionality retained.

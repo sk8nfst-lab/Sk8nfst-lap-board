@@ -1,4 +1,4 @@
-const CACHE='sk8nfst-v5-1-reference-refresh';
+const CACHE='sk8nfst-v5-2-smooth-vectors';
 const FILES=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil((async()=>{const c=await caches.open(CACHE);await c.addAll(FILES.map(url=>new Request(url,{cache:'reload'})));await self.skipWaiting()})()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('sk8nfst')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
